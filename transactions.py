@@ -4,22 +4,7 @@ Standalone transaction helpers that work with any category object having
 .deposit(), .withdraw(), .get_balance() and .name.
 """
 
-import math
-
-def _parse_amount(amount):
-    """Return (True, float) for a valid positive amount, else (False, message)."""
-    if amount is None:
-        return False, "Enter a valid amount greater than 0."
-    text = str(amount).strip()
-    if not text:
-        return False, "Enter a valid amount greater than 0."
-    try:
-        value = float(text)
-    except (TypeError, ValueError):
-        return False, "Enter a valid amount greater than 0."
-    if not math.isfinite(value) or value <= 0:
-        return False, "Enter a valid amount greater than 0."
-    return True, round(value, 2)
+from transfers import validate_amount
 
 def _clean_description(description):
     text = "" if description is None else str(description).strip()
@@ -27,7 +12,7 @@ def _clean_description(description):
 
 def add_income(category, amount, description=""):
     """Deposit income into a category. Return (ok, message)."""
-    ok, result = _parse_amount(amount)
+    ok, result = validate_amount(amount)
     if not ok:
         return False, result
     amount_value = result
@@ -37,7 +22,7 @@ def add_income(category, amount, description=""):
 
 def add_expense(category, amount, description=""):
     """Record an expense in a category. Return (ok, message)."""
-    ok, result = _parse_amount(amount)
+    ok, result = validate_amount(amount)
     if not ok:
         return False, result
     amount_value = result

@@ -16,19 +16,20 @@ class Category:
         self.name = str(name).strip()
         self.ledger = []  # list of {"amount": float, "description": str}
 
-    def deposit(self, amount, description=""):
+    def deposit(self, amount, description="", transfer=False):
         """Add money to this category."""
         amount = round(float(amount), 2)
         self.ledger.append({
             "amount": amount,
             "description": _clean_description(description),
+            "transfer": bool(transfer),
         })
 
     def check_funds(self, amount):
         """Return True if the category has at least `amount` available."""
         return round(float(amount), 2) <= self.get_balance()
 
-    def withdraw(self, amount, description=""):
+    def withdraw(self, amount, description="", transfer=False):
         """Remove money if funds allow. Return True on success, False otherwise."""
         amount = round(float(amount), 2)
         if amount <= 0:
@@ -37,6 +38,7 @@ class Category:
             self.ledger.append({
                 "amount": -amount,
                 "description": _clean_description(description),
+                "transfer": bool(transfer),
             })
             return True
         return False

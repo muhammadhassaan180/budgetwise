@@ -12,8 +12,7 @@ def _spent_in(category):
             amount = float(item.get("amount", 0))
         except (AttributeError, TypeError, ValueError):
             continue
-        description = str(item.get("description", ""))
-        if amount < 0 and not description.startswith("Transfer to "):
+        if amount < 0 and not item.get("transfer", False):
             total += abs(amount)
     return total
 

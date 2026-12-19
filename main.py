@@ -31,6 +31,7 @@ class BudgetWiseApp:
         self.root.title("BudgetWise — Personal Expense Tracker")
         self.root.geometry("1060x700")
         self.root.minsize(960, 640)
+        self.root.report_callback_exception = self._report_callback_error
 
         self._build_ui()
         self.refresh_all()
@@ -177,6 +178,14 @@ class BudgetWiseApp:
         self.history_text = tk.Text(self.history_frame, height=5, width=46, wrap="word",
                                     state="disabled", font=("Courier New", 9))
         self.history_text.grid(row=0, column=0, sticky="ew")
+
+    def _report_callback_error(self, exc_type, exc_value, _exc_tb):
+        """Show unexpected errors as a dialog instead of a console traceback."""
+        messagebox.showerror(
+            "Unexpected Error",
+            f"{exc_type.__name__}: {exc_value}",
+            parent=self.root,
+        )
 
     # ------------------------------------------------------------------
     # Data helpers
@@ -342,7 +351,8 @@ class BudgetWiseApp:
             category = Category(row["name"])
             category.ledger = [
                 {"amount": float(item["amount"]),
-                 "description": str(item.get("description", ""))}
+                 "description": str(item.get("description", "")),
+                 "transfer": item.get("transfer") is True}
                 for item in row["ledger"]
             ]
             loaded.append(category)

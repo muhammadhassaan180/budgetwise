@@ -23,19 +23,20 @@ class Category:
         self.name = str(name).strip()
         self.ledger = []  # list of {"amount": float, "description": str}
 
-    def deposit(self, amount, description=""):
+    def deposit(self, amount, description="", transfer=False):
         """Add money to this category."""
         amount = round(float(amount), 2)
         self.ledger.append({
             "amount": amount,
             "description": _clean_description(description),
+            "transfer": bool(transfer),
         })
 
     def check_funds(self, amount):
         """Return True if the category has at least `amount` available."""
         return round(float(amount), 2) <= self.get_balance()
 
-    def withdraw(self, amount, description=""):
+    def withdraw(self, amount, description="", transfer=False):
         """Remove money if funds allow. Return True on success, False otherwise."""
         amount = round(float(amount), 2)
         if amount <= 0:
@@ -44,6 +45,7 @@ class Category:
             self.ledger.append({
                 "amount": -amount,
                 "description": _clean_description(description),
+                "transfer": bool(transfer),
             })
             return True
         return False
@@ -61,26 +63,12 @@ class Category:
 
 # ======================================================================
 # MODULE 2 — Income & Expense Recording (Ali, 2026f-bse-109)
+# Uses validate_amount() from Module 3 (shared input validation).
 # ======================================================================
-
-def _parse_amount(amount):
-    """Return (True, float) for a valid positive amount, else (False, message)."""
-    if amount is None:
-        return False, "Enter a valid amount greater than 0."
-    text = str(amount).strip()
-    if not text:
-        return False, "Enter a valid amount greater than 0."
-    try:
-        value = float(text)
-    except (TypeError, ValueError):
-        return False, "Enter a valid amount greater than 0."
-    if not math.isfinite(value) or value <= 0:
-        return False, "Enter a valid amount greater than 0."
-    return True, round(value, 2)
 
 def add_income(category, amount, description=""):
     """Deposit income into a category. Return (ok, message)."""
-    ok, result = _parse_amount(amount)
+    ok, result = validate_amount(amount)
     if not ok:
         return False, result
     amount_value = result
@@ -90,7 +78,7 @@ def add_income(category, amount, description=""):
 
 def add_expense(category, amount, description=""):
     """Record an expense in a category. Return (ok, message)."""
-    ok, result = _parse_amount(amount)
+    ok, result = validate_amount(amount)
     if not ok:
         return False, result
     amount_value = result
@@ -118,9 +106,12 @@ def validate_amount(value):
         amount = float(text)
     except (TypeError, ValueError):
         return False, "Enter a valid amount greater than 0."
-    if not math.isfinite(amount) or amount <= 0:
+    if not math.isfinite(amount):
         return False, "Enter a valid amount greater than 0."
-    return True, round(amount, 2)
+    amount = round(amount, 2)
+    if amount <= 0:
+        return False, "Enter a valid amount greater than 0."
+    return True, amount
 
 def transfer_funds(from_category, to_category, amount):
     """Transfer money between two categories. Return (ok, message)."""
@@ -139,8 +130,8 @@ def transfer_funds(from_category, to_category, amount):
             f"Available balance: Rs {from_category.get_balance():.2f}.",
         )
 
-    from_category.withdraw(amount_value, f"Transfer to {to_category.name}")
-    to_category.deposit(amount_value, f"Transfer from {from_category.name}")
+    from_category.withdraw(amount_value, f"Transfer to {to_category.name}", transfer=True)
+    to_category.deposit(amount_value, f"Transfer from {from_category.name}", transfer=True)
     return (
         True,
         f"Transferred Rs {amount_value:.2f} from {from_category.name} "
@@ -159,8 +150,7 @@ def _spent_in(category):
             amount = float(item.get("amount", 0))
         except (AttributeError, TypeError, ValueError):
             continue
-        description = str(item.get("description", ""))
-        if amount < 0 and not description.startswith("Transfer to "):
+        if amount < 0 and not item.get("transfer", False):
             total += abs(amount)
     return total
 
@@ -267,16 +257,28 @@ def load_data(filename):
         for item in ledger:
             if not isinstance(item, dict):
                 continue
+            raw_amount = item.get("amount")
+            if isinstance(raw_amount, bool):
+                continue
             try:
-                amount = float(item.get("amount"))
-            except (TypeError, ValueError):
+                amount = float(raw_amount)
+            except (TypeError, ValueError, OverflowError):
+                continue
+            if not math.isfinite(amount):
                 continue
             description = item.get("description", "")
             if description is None:
                 description = ""
+            description = str(description)
+            if "transfer" in item:
+                is_transfer = item.get("transfer") is True
+            else:
+                # Old saved files had no transfer flag; detect by description once.
+                is_transfer = description.startswith(("Transfer to ", "Transfer from "))
             clean_ledger.append({
                 "amount": amount,
-                "description": str(description),
+                "description": description,
+                "transfer": is_transfer,
             })
 
         cleaned.append({"name": name.strip(), "ledger": clean_ledger})
@@ -293,6 +295,8 @@ def format_ledger_lines(ledger):
         try:
             amount = float(item.get("amount", 0))
         except (AttributeError, TypeError, ValueError):
+            continue
+        if not math.isfinite(amount):
             continue
         description = str(item.get("description", ""))
         lines.append(f"{description[:24]:<24}{amount:>10.2f}")
@@ -315,6 +319,7 @@ class BudgetWiseApp:
         self.root.title("BudgetWise — Personal Expense Tracker")
         self.root.geometry("1060x700")
         self.root.minsize(960, 640)
+        self.root.report_callback_exception = self._report_callback_error
 
         self._build_ui()
         self.refresh_all()
@@ -461,6 +466,14 @@ class BudgetWiseApp:
         self.history_text = tk.Text(self.history_frame, height=5, width=46, wrap="word",
                                     state="disabled", font=("Courier New", 9))
         self.history_text.grid(row=0, column=0, sticky="ew")
+
+    def _report_callback_error(self, exc_type, exc_value, _exc_tb):
+        """Show unexpected errors as a dialog instead of a console traceback."""
+        messagebox.showerror(
+            "Unexpected Error",
+            f"{exc_type.__name__}: {exc_value}",
+            parent=self.root,
+        )
 
     # ------------------------------------------------------------------
     # Data helpers
@@ -626,7 +639,8 @@ class BudgetWiseApp:
             category = Category(row["name"])
             category.ledger = [
                 {"amount": float(item["amount"]),
-                 "description": str(item.get("description", ""))}
+                 "description": str(item.get("description", "")),
+                 "transfer": item.get("transfer") is True}
                 for item in row["ledger"]
             ]
             loaded.append(category)

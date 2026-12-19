@@ -5,6 +5,7 @@ for the history panel in the GUI.
 """
 
 import json
+import math
 import os
 
 def save_data(filename, categories_data):
@@ -40,16 +41,28 @@ def load_data(filename):
         for item in ledger:
             if not isinstance(item, dict):
                 continue
+            raw_amount = item.get("amount")
+            if isinstance(raw_amount, bool):
+                continue
             try:
-                amount = float(item.get("amount"))
-            except (TypeError, ValueError):
+                amount = float(raw_amount)
+            except (TypeError, ValueError, OverflowError):
+                continue
+            if not math.isfinite(amount):
                 continue
             description = item.get("description", "")
             if description is None:
                 description = ""
+            description = str(description)
+            if "transfer" in item:
+                is_transfer = item.get("transfer") is True
+            else:
+                # Old saved files had no transfer flag; detect by description once.
+                is_transfer = description.startswith(("Transfer to ", "Transfer from "))
             clean_ledger.append({
                 "amount": amount,
-                "description": str(description),
+                "description": description,
+                "transfer": is_transfer,
             })
 
         cleaned.append({"name": name.strip(), "ledger": clean_ledger})
@@ -66,6 +79,8 @@ def format_ledger_lines(ledger):
         try:
             amount = float(item.get("amount", 0))
         except (AttributeError, TypeError, ValueError):
+            continue
+        if not math.isfinite(amount):
             continue
         description = str(item.get("description", ""))
         lines.append(f"{description[:24]:<24}{amount:>10.2f}")
