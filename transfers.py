@@ -2,7 +2,6 @@
 
 import math
 
-
 def validate_amount(value):
     """Return (True, float) for a valid positive amount, else (False, message)."""
     if value is None:
@@ -17,7 +16,6 @@ def validate_amount(value):
     if not math.isfinite(amount) or amount <= 0:
         return False, "Enter a valid amount greater than 0."
     return True, round(amount, 2)
-
 
 def transfer_funds(from_category, to_category, amount):
     """Transfer money between two categories. Return (ok, message)."""
@@ -43,7 +41,6 @@ def transfer_funds(from_category, to_category, amount):
         f"Transferred Rs {amount_value:.2f} from {from_category.name} "
         f"to {to_category.name}.",
     )
-
 
 if __name__ == "__main__":
     from models import Category

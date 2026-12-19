@@ -6,7 +6,6 @@ Standalone transaction helpers that work with any category object having
 
 import math
 
-
 def _parse_amount(amount):
     """Return (True, float) for a valid positive amount, else (False, message)."""
     if amount is None:
@@ -22,11 +21,9 @@ def _parse_amount(amount):
         return False, "Enter a valid amount greater than 0."
     return True, round(value, 2)
 
-
 def _clean_description(description):
     text = "" if description is None else str(description).strip()
     return text if text else "No description"
-
 
 def add_income(category, amount, description=""):
     """Deposit income into a category. Return (ok, message)."""
@@ -37,7 +34,6 @@ def add_income(category, amount, description=""):
     description = _clean_description(description)
     category.deposit(amount_value, description)
     return True, f"Income of Rs {amount_value:.2f} added to {category.name}."
-
 
 def add_expense(category, amount, description=""):
     """Record an expense in a category. Return (ok, message)."""
@@ -53,7 +49,6 @@ def add_expense(category, amount, description=""):
         f"Insufficient funds in {category.name}. "
         f"Available balance: Rs {category.get_balance():.2f}.",
     )
-
 
 if __name__ == "__main__":
     class DummyCategory:

@@ -7,7 +7,6 @@ from tkinter import messagebox, ttk
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(BASE_DIR, "budget_data.json")
 
-
 # ======================================================================
 # MODULE 1 — Category Management (Hassaan, 2026f-bse-125)
 # ======================================================================
@@ -103,7 +102,6 @@ def add_expense(category, amount, description=""):
         f"Insufficient funds in {category.name}. "
         f"Available balance: Rs {category.get_balance():.2f}.",
     )
-
 
 # ======================================================================
 # MODULE 3 — Transfers & Input Validation (Hassaan, 2026f-bse-125)
@@ -638,12 +636,10 @@ class BudgetWiseApp:
         messagebox.showinfo("Loaded", f"Loaded {len(loaded)} categories from {DATA_FILE}.",
                             parent=self.root)
 
-
 def main():
     root = tk.Tk()
     BudgetWiseApp(root)
     root.mainloop()
-
 
 if __name__ == "__main__":
     main()

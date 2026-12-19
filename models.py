@@ -4,12 +4,10 @@ The Category class is based on my freeCodeCamp Budget App project:
 each category has a name, a ledger and a running balance.
 """
 
-
 def _clean_description(description):
     """Return a non-empty description for a ledger entry."""
     text = "" if description is None else str(description).strip()
     return text if text else "No description"
-
 
 class Category:
     """A budget category: name, transaction ledger and current balance."""
@@ -53,7 +51,6 @@ class Category:
         for item in self.ledger:
             rows += f"{item['description'][:23]:<23}{item['amount']:>7.2f}\n"
         return f"{title}\n{rows}Total: {self.get_balance():.2f}"
-
 
 if __name__ == "__main__":
     food = Category("Food")

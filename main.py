@@ -17,7 +17,6 @@ from transfers import transfer_funds
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(BASE_DIR, "budget_data.json")
 
-
 # ======================================================================
 # GUI + INTEGRATION (Hassaan, 2026f-bse-125)
 # ======================================================================
@@ -353,12 +352,10 @@ class BudgetWiseApp:
         messagebox.showinfo("Loaded", f"Loaded {len(loaded)} categories from {DATA_FILE}.",
                             parent=self.root)
 
-
 def main():
     root = tk.Tk()
     BudgetWiseApp(root)
     root.mainloop()
-
 
 if __name__ == "__main__":
     main()

@@ -7,7 +7,6 @@ for the history panel in the GUI.
 import json
 import os
 
-
 def save_data(filename, categories_data):
     """Save category dictionaries as JSON. Return True on success, False on error."""
     try:
@@ -16,7 +15,6 @@ def save_data(filename, categories_data):
         return True
     except (OSError, TypeError, ValueError):
         return False
-
 
 def load_data(filename):
     """Load category dictionaries from JSON. Return a clean list, [] on any problem."""
@@ -58,7 +56,6 @@ def load_data(filename):
 
     return cleaned
 
-
 def format_ledger_lines(ledger):
     """Return formatted ledger lines (description left, amount right)."""
     if not ledger:
@@ -76,7 +73,6 @@ def format_ledger_lines(ledger):
     if not lines:
         return ["No transactions yet."]
     return lines
-
 
 if __name__ == "__main__":
     sample = [

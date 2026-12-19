@@ -4,7 +4,6 @@ Draws a vertical bar chart of spending percentages on a Tkinter Canvas.
 The percentage calculation is adapted from my Budget App project.
 """
 
-
 def _spent_in(category):
     """Total money spent in a category (sum of negative ledger amounts)."""
     total = 0.0
@@ -17,7 +16,6 @@ def _spent_in(category):
         if amount < 0 and not description.startswith("Transfer to "):
             total += abs(amount)
     return total
-
 
 def draw_spend_chart(canvas, categories):
     """Draw a spending bar chart for the given categories on `canvas`."""
@@ -84,7 +82,6 @@ def draw_spend_chart(canvas, categories):
         label = name if len(name) <= 8 else name[:8] + "..."
         canvas.create_text(center_x, baseline + 14, text=label,
                            font=("Arial", 9), fill="#222222")
-
 
 if __name__ == "__main__":
     import tkinter as tk
