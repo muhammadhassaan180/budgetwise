@@ -315,21 +315,45 @@ class BudgetWiseApp:
     def __init__(self, root):
         self.root = root
         self.categories = []
+        self._resize_job = None
 
         self.root.title("BudgetWise — Personal Expense Tracker")
         self.root.geometry("1060x700")
-        self.root.minsize(960, 640)
+        self.root.minsize(960, 620)
         self.root.report_callback_exception = self._report_callback_error
 
+        self._setup_style()
         self._build_ui()
         self.refresh_all()
         self.new_category_entry.focus_set()
+
+    def _setup_style(self):
+        style = ttk.Style(self.root)
+        try:
+            style.theme_use("clam")
+        except tk.TclError:
+            pass
+        self.root.configure(bg="#F4F6F9")
+        style.configure(".", font=("Arial", 10))
+        style.configure("TFrame", background="#F4F6F9")
+        style.configure("TLabelframe", background="#F4F6F9")
+        style.configure("TLabelframe.Label", background="#F4F6F9",
+                        foreground="#1F3B57", font=("Arial", 10, "bold"))
+        style.configure("TLabel", background="#F4F6F9", foreground="#222222")
+        style.configure("Title.TLabel", font=("Arial", 16, "bold"), foreground="#1F3B57")
+        style.configure("Total.TLabel", font=("Arial", 10, "bold"), foreground="#1F3B57")
+        style.configure("TButton", padding=(8, 4))
+        style.configure("Accent.TButton", font=("Arial", 10, "bold"),
+                        foreground="#FFFFFF", background="#2E6DA4")
+        style.map("Accent.TButton",
+                  background=[("active", "#245782"), ("pressed", "#1D4668")],
+                  foreground=[("disabled", "#E8EEF5")])
 
     # ------------------------------------------------------------------
     # UI construction
     # ------------------------------------------------------------------
     def _build_ui(self):
-        main = ttk.Frame(self.root, padding=10)
+        main = ttk.Frame(self.root, padding=8)
         main.grid(row=0, column=0, sticky="nsew")
         self.root.grid_rowconfigure(0, weight=1)
         self.root.grid_columnconfigure(0, weight=1)
@@ -337,9 +361,13 @@ class BudgetWiseApp:
         main.grid_columnconfigure(1, weight=1)
         main.grid_rowconfigure(2, weight=1)
 
-        title = ttk.Label(main, text="BudgetWise — Personal Expense Tracker",
-                          font=("Arial", 15, "bold"))
-        title.grid(row=0, column=0, columnspan=2, pady=(0, 6), sticky="w")
+        header = ttk.Frame(main)
+        header.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 4))
+        header.grid_columnconfigure(0, weight=1)
+        ttk.Label(header, text="BudgetWise — Personal Expense Tracker",
+                  style="Title.TLabel").grid(row=0, column=0, sticky="w")
+        ttk.Button(header, text="Help", command=self.show_help, width=8).grid(
+            row=0, column=1, sticky="e")
 
         guide = tk.Label(
             main,
@@ -347,8 +375,9 @@ class BudgetWiseApp:
                   "How to use:  1) Type a name, click Create Category   2) Pick the category, enter Amount + Note, "
                   "click Add Income or Add Expense   3) Use Move Money to shift money between categories   4) Click Save Data."),
             bg="#E8F1FA", fg="#1F3B57", font=("Arial", 9), anchor="w", justify="left",
-            padx=8, pady=5, wraplength=1000)
-        guide.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(0, 8))
+            padx=10, pady=4, wraplength=1000, highlightthickness=1,
+            highlightbackground="#C7DBEF")
+        guide.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(0, 6))
 
         # ---------------- Left column: steps ----------------
         left = ttk.Frame(main)
@@ -362,9 +391,9 @@ class BudgetWiseApp:
 
         ttk.Label(cat_frame, text="Category name (e.g., Food, Transport):").grid(row=0, column=0, sticky="w")
         self.new_category_entry = ttk.Entry(cat_frame)
-        self.new_category_entry.grid(row=1, column=0, sticky="ew", pady=(2, 4))
-        ttk.Button(cat_frame, text="Create Category", command=self.add_category).grid(
-            row=2, column=0, sticky="ew")
+        self.new_category_entry.grid(row=1, column=0, sticky="ew", pady=(3, 6))
+        ttk.Button(cat_frame, text="Create Category", command=self.add_category,
+                   style="Accent.TButton").grid(row=2, column=0, sticky="ew")
 
         # Step 2 — Add income or expense
         tx_frame = ttk.LabelFrame(left, text="Step 2 — Add Income or Add Expense", padding=8)
@@ -388,13 +417,13 @@ class BudgetWiseApp:
         self.description_entry.grid(row=2, column=1, sticky="ew", pady=2, padx=(6, 0))
 
         buttons = ttk.Frame(tx_frame)
-        buttons.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(6, 0))
+        buttons.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(8, 0))
         buttons.grid_columnconfigure(0, weight=1)
         buttons.grid_columnconfigure(1, weight=1)
-        ttk.Button(buttons, text="Add Income", command=self.on_add_income).grid(
-            row=0, column=0, sticky="ew", padx=(0, 4))
-        ttk.Button(buttons, text="Add Expense", command=self.on_add_expense).grid(
-            row=0, column=1, sticky="ew", padx=(4, 0))
+        ttk.Button(buttons, text="Add Income", command=self.on_add_income,
+                   style="Accent.TButton").grid(row=0, column=0, sticky="ew", padx=(0, 4))
+        ttk.Button(buttons, text="Add Expense", command=self.on_add_expense,
+                   style="Accent.TButton").grid(row=0, column=1, sticky="ew", padx=(4, 0))
 
         # Step 3 — Transfers
         tr_frame = ttk.LabelFrame(left, text="Step 3 — Move Money Between Categories", padding=8)
@@ -417,8 +446,8 @@ class BudgetWiseApp:
         self.transfer_entry = ttk.Entry(tr_frame)
         self.transfer_entry.grid(row=2, column=1, sticky="ew", pady=2, padx=(6, 0))
 
-        ttk.Button(tr_frame, text="Move Money", command=self.on_transfer).grid(
-            row=3, column=0, columnspan=2, sticky="ew", pady=(6, 0))
+        ttk.Button(tr_frame, text="Move Money", command=self.on_transfer,
+                   style="Accent.TButton").grid(row=3, column=0, columnspan=2, sticky="ew", pady=(8, 0))
 
         # Step 4 — Save / Load
         io_frame = ttk.LabelFrame(left, text="Step 4 — Save / Load Data", padding=8)
@@ -440,20 +469,25 @@ class BudgetWiseApp:
         bal_frame.grid(row=0, column=0, sticky="ew", pady=(0, 6))
         bal_frame.grid_columnconfigure(0, weight=1)
         self.balance_list = tk.Listbox(bal_frame, height=4, activestyle="none",
-                                       exportselection=False)
+                                       exportselection=False, font=("Arial", 10))
         self.balance_list.grid(row=0, column=0, sticky="ew")
+        self.balance_scroll = ttk.Scrollbar(bal_frame, orient="vertical",
+                                            command=self.balance_list.yview)
+        self.balance_scroll.grid(row=0, column=1, sticky="ns")
+        self.balance_list.configure(yscrollcommand=self.balance_scroll.set)
         self.total_var = tk.StringVar(value="Total balance: Rs 0.00")
         ttk.Label(bal_frame, textvariable=self.total_var,
-                  font=("Arial", 10, "bold")).grid(row=1, column=0, sticky="w", pady=(4, 0))
+                  style="Total.TLabel").grid(row=1, column=0, columnspan=2, sticky="w", pady=(4, 0))
 
         chart_frame = ttk.LabelFrame(right, text="Spending Dashboard", padding=8)
         chart_frame.grid(row=1, column=0, sticky="nsew", pady=(0, 6))
         chart_frame.grid_columnconfigure(0, weight=1)
         chart_frame.grid_rowconfigure(0, weight=1)
-        self.chart_canvas = tk.Canvas(chart_frame, width=480, height=260,
+        self.chart_canvas = tk.Canvas(chart_frame, width=480, height=230,
                                       bg="white", highlightthickness=1,
                                       highlightbackground="#CCCCCC")
         self.chart_canvas.grid(row=0, column=0, sticky="nsew")
+        self.chart_canvas.bind("<Configure>", self._on_chart_resize)
         ttk.Label(
             chart_frame,
             text="Bars show where your expenses went: each category's share of total expenses. Moves/transfers are not counted.",
@@ -464,8 +498,36 @@ class BudgetWiseApp:
         self.history_frame.grid(row=2, column=0, sticky="ew")
         self.history_frame.grid_columnconfigure(0, weight=1)
         self.history_text = tk.Text(self.history_frame, height=5, width=46, wrap="word",
-                                    state="disabled", font=("Courier New", 9))
+                                    state="disabled", font=("Courier New", 10))
         self.history_text.grid(row=0, column=0, sticky="ew")
+        self.history_scroll = ttk.Scrollbar(self.history_frame, orient="vertical",
+                                            command=self.history_text.yview)
+        self.history_scroll.grid(row=0, column=1, sticky="ns")
+        self.history_text.configure(yscrollcommand=self.history_scroll.set)
+
+    def show_help(self):
+        messagebox.showinfo(
+            "How to use BudgetWise",
+            "1) Step 1: type a category name (e.g., Food) and click Create Category.\n\n"
+            "2) Step 2: pick the category, enter Amount + Note, then click Add Income or Add Expense.\n\n"
+            "3) Step 3: choose From and To categories and click Move Money to move money between boxes.\n\n"
+            "4) Step 4: Save Data / Load Data (budget_data.json).\n\n"
+            "What is a category? It is a money box for one type of money, e.g., Food, Transport, Clothes.\n\n"
+            "The chart shows each category's share of total expenses (moves/transfers are not counted).",
+            parent=self.root,
+        )
+
+    def _on_chart_resize(self, _event=None):
+        if self._resize_job is not None:
+            try:
+                self.root.after_cancel(self._resize_job)
+            except tk.TclError:
+                pass
+        self._resize_job = self.root.after(120, self._redraw_chart)
+
+    def _redraw_chart(self):
+        self._resize_job = None
+        draw_spend_chart(self.chart_canvas, self.categories)
 
     def _report_callback_error(self, exc_type, exc_value, _exc_tb):
         """Show unexpected errors as a dialog instead of a console traceback."""
@@ -517,6 +579,12 @@ class BudgetWiseApp:
             self.from_var.set(names[0] if names else "")
         if self.to_var.get() not in names:
             self.to_var.set(names[1] if len(names) > 1 else (names[0] if names else ""))
+        if len(names) > 1 and self.from_var.get() == self.to_var.get():
+            current_from = self.from_var.get()
+            for name in names:
+                if name != current_from:
+                    self.to_var.set(name)
+                    break
 
     def refresh_balances(self):
         self.balance_list.delete(0, "end")
