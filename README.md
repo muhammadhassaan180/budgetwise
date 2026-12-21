@@ -3,40 +3,62 @@
 Semester project for **Programming Fundamentals (SWE-102L)** — Software Engineering Department, SSUET.
 Section **C** — Lab Instructor: **Mahnoor Khan**
 
-A desktop expense tracker built with **Python 3.12 + Tkinter/ttk** (standard library only).
+A modern desktop expense tracker built with **Python 3.12 + Tkinter/ttk** (standard library only — no pip installs, no internet).
 
-## Simple words (what everything means)
+## Features
 
-- **Category (money box):** a labeled box for one type of money. Examples: `Food`, `Transport`, `Clothes`. Each box has its own balance and history.
-- **Add Income:** money going **into** the selected box (pocket money, salary).
-- **Add Expense:** money going **out of** the selected box (groceries, bus fare).
-- **Move Money:** moving your own money from one box to another. It does not change your total balance and is not counted as an expense.
+- **Modern dashboard UI** — top bar, summary cards, cards layout, clean tables, accent buttons
+- **Summary cards** — Total Balance, Income, Expenses, Savings Rate (calculated live)
+- **Categories (money boxes)** — create categories like Wallet, Food, Transport, Education, Clothes, Entertainment
+- **Income & Expense** — add money or record expenses with a note and validation
+- **Move Money** — transfer funds between categories (not counted as expenses)
+- **Spending Breakdown** — Canvas bar chart showing each category's share of total expenses
+- **Transaction History** — colour-coded ledger for the selected category
+- **Save / Load** — JSON persistence (`budget_data.json` in the project folder)
+- **Help dialog** — built-in quick guide
+
+## Simple words
+
+- **Category (money box):** a labeled box for one type of money (e.g., `Food`, `Transport`). Each box has its own balance and history.
+- **Add Income:** money going **into** the selected box (allowance, freelance work).
+- **Add Expense:** money going **out of** the selected box (groceries, bus pass).
+- **Move Money:** moving your own money from one box to another — not an expense, not counted in the chart.
 - **Balance:** how much money is currently in that box.
-- **Spending Dashboard:** bar chart showing where your expenses went (each category's share of total expenses).
 
-## How to Run (easiest — one file)
+## How to Run
 
-Open **`budgetwise.py`** in VS Code and click the **Run** button. No terminal needed.
+Open **`budgetwise.py`** in VS Code and click **Run**. No terminal needed.
+(Or: `python3 budgetwise.py`)
 
-(Or from a terminal: `python3 budgetwise.py`)
+Multi-file version: `python3 main.py`
 
-Multi-file version (module by module): `python3 main.py`
+## Included Demo Data (`budget_data.json`)
 
-## Demo Steps (what to click/check)
+Click **Load Data** after opening the app. It loads 6 categories with realistic student transactions:
 
-1. **Step 1:** type `Food` → **Create Category**. Type `Transport` → **Create Category**.
-2. **Step 2:** Category = `Transport`, Amount `2000`, Note `Monthly bus` → **Add Income**.
-3. Category = `Food`, Amount `5000`, Note `Pocket money` → **Add Income**.
-4. Category = `Food`, Amount `350`, Note `Groceries` → **Add Expense**.
-   - Balances: Food `4,650`, Transport `2,000`, Total `6,650`.
-   - Chart: Food bar = `100%`.
-   - History title: `Transaction History — Food`.
-5. Category = `Transport`, Amount `200`, Note `Bus fare` → **Add Expense**.
-   - Chart now shows two bars: Food ~64%, Transport ~36%.
-6. **Step 3:** From `Food`, To `Transport`, Amount `500` → **Move Money**.
-   - Food `4,150`, Transport `2,300`; total stays `6,450`; chart does not change (moving money is not an expense).
-7. **Error check:** enter Amount `abc` or `999999` → **Add Expense** → warning dialog, app does not crash.
-8. **Step 4:** click **Save Data**, close the app, reopen it, click **Load Data** → everything comes back.
+| Category | Balance | Spent | Chart share |
+|---|---:|---:|---:|
+| Wallet | Rs 8,000 | Rs 0 | — |
+| Food | Rs 2,000 | Rs 8,000 | 40% |
+| Education | Rs 1,500 | Rs 4,000 | 20% |
+| Clothes | Rs 1,000 | Rs 3,000 | 15% |
+| Transport | Rs 1,400 | Rs 2,600 | 13% |
+| Entertainment | Rs 1,100 | Rs 2,400 | 12% |
+
+- **Income:** Rs 35,000 (Monthly allowance + Freelance web project)
+- **Expenses:** Rs 20,000
+- **Total Balance:** Rs 15,000
+- **Savings Rate:** 43%
+
+## Demo Flow
+
+1. Open `budgetwise.py` → click **Load Data** → show summary cards, chart, balances, history.
+2. Select `Food` in Step 2 → history shows transfer from Wallet, groceries, canteen, dinner, etc.
+3. Add a new expense: Category `Food`, Amount `250`, Note `Coffee with friends` → **Add Expense** → balances, summary cards, chart and history update.
+4. Try invalid input: Amount `abc` or `999999` → warning dialog, no crash.
+5. Move Money: From `Wallet` → To `Books` (after creating Books) or `Food`, Amount `500` → **Move Money**.
+6. Click **Save Data**, close app, reopen, **Load Data** → everything is back.
+7. Click **Help** to show the built-in guide.
 
 ## Group & Modules
 
@@ -67,13 +89,3 @@ Multi-file version (module by module): `python3 main.py`
 - Functions with parameters and return values
 - Lists and dictionaries for categories and ledger entries
 - Input validation and exception handling (`try`/`except`)
-
-## Individual Module Tests
-
-```bash
-python3 models.py
-python3 transactions.py
-python3 transfers.py
-python3 chart.py      # opens the chart test window
-python3 storage.py
-```

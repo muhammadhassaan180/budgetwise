@@ -4,6 +4,9 @@ Draws a vertical bar chart of spending percentages on a Tkinter Canvas.
 The percentage calculation is adapted from my Budget App project.
 """
 
+import tkinter.font as tkfont
+
+
 def _spent_in(category):
     """Total money spent in a category (sum of negative ledger amounts)."""
     total = 0.0
@@ -17,56 +20,59 @@ def _spent_in(category):
     return total
 
 def draw_spend_chart(canvas, categories):
-    """Draw a spending bar chart for the given categories on `canvas`."""
+    """Draw a clean spending bar chart for the given categories on `canvas`."""
     canvas.delete("all")
 
     width = canvas.winfo_width()
     height = canvas.winfo_height()
     if width <= 1:
-        width = 480
+        width = 520
     if height <= 1:
-        height = 280
+        height = 200
 
-    if not categories:
-        canvas.create_text(width / 2, height / 2, text="No categories yet",
-                           font=("Arial", 11), fill="#555555")
+    try:
+        families = set(tkfont.families(canvas))
+        family = next(
+            (f for f in ("Ubuntu", "Segoe UI", "DejaVu Sans", "Liberation Sans", "Arial") if f in families),
+            "DejaVu Sans",
+        )
+    except Exception:
+        family = "DejaVu Sans"
+
+    items = []
+    for category in categories or []:
+        spent = _spent_in(category)
+        if spent > 0:
+            items.append((category, spent))
+    total_spent = sum(spent for _, spent in items)
+
+    if not items or total_spent <= 0:
+        canvas.create_text(width / 2, height / 2, text="No expenses recorded yet",
+                           font=(family, 10), fill="#94A3B8")
         return
 
-    spent_values = [_spent_in(category) for category in categories]
-    total_spent = sum(spent_values)
-    if total_spent <= 0:
-        canvas.create_text(width / 2, height / 2, text="No spending data yet",
-                           font=("Arial", 11), fill="#555555")
-        return
+    colors = ["#4F46E5", "#059669", "#F59E0B", "#E11D48", "#0EA5E9", "#8B5CF6", "#EC4899", "#14B8A6"]
 
-    percentages = [(spent / total_spent) * 100 for spent in spent_values]
-    colors = ["#4F81BD", "#9BBB59", "#F79646", "#8064A2", "#4BACC6", "#C0504D"]
-
-    left, right, top, bottom = 55, 20, 45, 48
+    left, right, top, bottom = 44, 16, 22, 50
     chart_width = max(width - left - right, 40)
     chart_height = max(height - top - bottom, 40)
 
-    canvas.create_text(width / 2, 18, text="Spending by Category",
-                       font=("Arial", 11, "bold"), fill="#222222")
-
-    # Horizontal grid lines and y-axis labels.
     for level in (0, 25, 50, 75, 100):
         y = top + chart_height * (1 - level / 100)
-        canvas.create_line(left, y, left + chart_width, y, fill="#DDDDDD")
+        canvas.create_line(left, y, left + chart_width, y, fill="#EEF2F7")
         canvas.create_text(left - 8, y, text=f"{level}%", anchor="e",
-                           font=("Arial", 8), fill="#555555")
+                           font=(family, 7), fill="#94A3B8")
 
-    # Baseline
     baseline = top + chart_height
-    canvas.create_line(left, baseline, left + chart_width, baseline, fill="#888888")
+    canvas.create_line(left, baseline, left + chart_width, baseline, fill="#CBD5E1")
 
-    count = len(categories)
+    count = len(items)
     slot_width = chart_width / count
-    bar_width = min(64, slot_width * 0.55)
+    bar_width = min(56, slot_width * 0.5)
 
-    for index, category in enumerate(categories):
-        percent = percentages[index]
-        bar_height = chart_height * (percent / 100)
+    for index, (category, spent) in enumerate(items):
+        percent = spent / total_spent * 100
+        bar_height = max(chart_height * (percent / 100), 4)
         center_x = left + slot_width * (index + 0.5)
         x1 = center_x - bar_width / 2
         x2 = center_x + bar_width / 2
@@ -74,13 +80,16 @@ def draw_spend_chart(canvas, categories):
 
         canvas.create_rectangle(x1, y1, x2, baseline,
                                 fill=colors[index % len(colors)], outline="")
-        canvas.create_text(center_x, y1 - 9, text=f"{percent:.0f}%",
-                           font=("Arial", 9, "bold"), fill="#222222")
+        canvas.create_text(center_x, y1 - 8, text=f"{percent:.0f}%",
+                           font=(family, 9, "bold"), fill="#0F172A")
 
         name = str(getattr(category, "name", "?"))
-        label = name if len(name) <= 8 else name[:8] + "..."
-        canvas.create_text(center_x, baseline + 14, text=label,
-                           font=("Arial", 9), fill="#222222")
+        label = name if len(name) <= 9 else name[:8] + "..."
+        canvas.create_text(center_x, baseline + 13, text=label,
+                           font=(family, 9, "bold"), fill="#334155")
+        canvas.create_text(center_x, baseline + 27, text=f"Rs {spent:,.0f}",
+                           font=(family, 8), fill="#94A3B8")
+
 
 if __name__ == "__main__":
     import tkinter as tk
