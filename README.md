@@ -81,6 +81,7 @@ Click **Load Data** after opening the app. It loads 6 categories with realistic 
 | `transfers.py` | `transfer_funds`, `validate_amount` |
 | `chart.py` | `draw_spend_chart(canvas, categories)` |
 | `storage.py` | `save_data`, `load_data`, `format_ledger_lines` |
+| `docs/BudgetWise_Viva_Guide.pdf` | 17-page Code & Viva Guide — app explanation, code walkthrough, calculations, 25 viva Q&As, speaking notes, glossary |
 
 ## PF Concepts Applied
 
