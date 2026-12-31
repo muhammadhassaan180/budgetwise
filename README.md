@@ -83,7 +83,6 @@ Click **Load Data** after opening the app. It loads 6 categories with realistic 
 | `transfers.py` | `transfer_funds`, `validate_amount` |
 | `chart.py` | `draw_spend_chart(canvas, categories)` |
 | `storage.py` | `save_data`, `load_data`, `format_ledger_lines` |
-| `docs/BudgetWise_Viva_Guide.pdf` | 17-page Code & Viva Guide — app explanation, code walkthrough, calculations, 25 viva Q&As, speaking notes, glossary |
 
 ## PF Concepts Applied
 
@@ -92,3 +91,8 @@ Click **Load Data** after opening the app. It loads 6 categories with realistic 
 - Functions with parameters and return values
 - Lists and dictionaries for categories and ledger entries
 - Input validation and exception handling (`try`/`except`)
+
+
+## AI-assisted development
+
+I used AI tools as a coding assistant to help implement and refine this project. I reviewed the code, tested the features and edge cases, verified the demo calculations, and prepared this project for demonstration and viva.
