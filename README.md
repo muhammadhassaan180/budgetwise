@@ -34,7 +34,9 @@ Multi-file version: `python3 main.py`
 
 ## Included Demo Data (`budget_data.json`)
 
-Click **Load Data** after opening the app. It loads 6 categories with realistic student transactions:
+Click **Load Data** after opening the app. It loads 6 categories with realistic student transactions.
+
+> The demo file is included in this repository. If you change it while testing, restore it with `git checkout -- budget_data.json`.
 
 | Category | Balance | Spent | Chart share |
 |---|---:|---:|---:|
